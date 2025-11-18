@@ -1,0 +1,246 @@
+----- index.html -----
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Happy Princess Day — My Appu</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="popup" class="popup" role="dialog" aria-labelledby="popup-title" aria-modal="true">
+    <div class="popup-card">
+      <h1 id="popup-title">🎀 Happy Princess Day, My Appu! 🎀</h1>
+      <p class="subtitle">Wishing you a day full of giggles, sparkles, and sweet surprises 💖</p>
+      <button id="closeBtn" class="btn">Hug & Celebrate!</button>
+    </div>
+  </div>
+
+  <main class="center">
+    <h2 class="small-title">Welcome — click the button in the popup to celebrate!</h2>
+  </main>
+
+  <div id="hearts"></div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
+----- styles.css -----
+:root{
+  --bg1: #ffecf8;
+  --bg2: #fff4fb;
+  --accent1: #ff77b1;
+  --accent2: #ff3d94;
+  --shadow: 0 8px 24px rgba(255,61,148,0.18);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family: "Segoe UI", Roboto, -apple-system, "Helvetica Neue", Arial;
+  background: radial-gradient(circle at 10% 20%, var(--bg1), var(--bg2));
+  color:#333;
+  overflow:hidden;
+}
+
+/* Center message */
+.center{
+  position:relative;
+  z-index:1;
+  height:100vh;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  padding-bottom:40px;
+  pointer-events:none;
+}
+.small-title{
+  font-weight:600;
+  color:#ff3d94;
+  opacity:0.95;
+}
+
+/* Popup / Modal */
+.popup{
+  position:fixed;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background: linear-gradient(180deg, rgba(255,243,250,0.6), rgba(255,247,252,0.4));
+  z-index:5;
+  padding:20px;
+}
+.popup-card{
+  width:min(540px,92vw);
+  background:linear-gradient(180deg,#fff #ffeef8);
+  border-radius:18px;
+  padding:22px;
+  text-align:center;
+  box-shadow: var(--shadow);
+  border: 1px solid rgba(255, 60, 130, 0.06);
+}
+.popup-card h1{
+  font-size:1.6rem;
+  margin-bottom:8px;
+  color:#ff2d95;
+  letter-spacing:0.4px;
+}
+.subtitle{
+  color:#6b2972;
+  opacity:0.9;
+  margin-bottom:16px;
+}
+.btn{
+  appearance:none;
+  border:0;
+  background:linear-gradient(90deg,var(--accent1),var(--accent2));
+  color:white;
+  padding:10px 18px;
+  border-radius:12px;
+  font-weight:700;
+  cursor:pointer;
+  box-shadow: 0 6px 18px rgba(255,61,148,0.18);
+}
+.btn:active{transform:translateY(1px)}
+
+/* Hearts container */
+#hearts{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:2;
+}
+
+/* Heart shape */
+.heart{
+  position:fixed;
+  width:24px;
+  height:24px;
+  transform:rotate(-45deg);
+  background: linear-gradient(180deg,#ff7ab3,#ff2d95);
+  top:-60px;
+  z-index:3;
+  display:block;
+  filter:drop-shadow(0 6px 12px rgba(255,45,149,0.16));
+  animation-name:fall, sway, fade;
+  animation-timing-function: linear, ease-in-out, linear;
+  animation-iteration-count:1;
+  will-change: transform, opacity;
+  border-radius:2px;
+}
+.heart::before,
+.heart::after{
+  content:"";
+  position:absolute;
+  width:100%;
+  height:100%;
+  background:inherit;
+  border-radius:50%;
+  top:-50%;
+  left:0;
+}
+.heart::after{
+  left:50%;
+  top:0;
+}
+
+/* keyframes */
+@keyframes fall{
+  0%{ transform: translate3d(var(--sx,0px), -120px, 0) rotate(-45deg) scale(var(--s,1)); }
+  100%{ transform: translate3d(var(--dx,0px), calc(110vh + 40px), 0) rotate(calc(var(--rot,0deg) + 90deg)) scale(calc(var(--s,1) * 0.9)); }
+}
+@keyframes sway{
+  0%{ transform: translateX(0); }
+  50%{ transform: translateX(20px); }
+  100%{ transform: translateX(0); }
+}
+@keyframes fade{
+  0%{ opacity:1 }
+  75%{ opacity:1 }
+  100%{ opacity:0 }
+}
+
+.heart.small{ width:14px; height:14px; }
+.heart.large{ width:34px; height:34px; }
+
+@media (max-width:420px){
+  .popup-card{ padding:16px }
+  .popup-card h1{ font-size:1.25rem }
+  .heart.large{ width:30px; height:30px }
+}
+----- script.js -----
+document.addEventListener("DOMContentLoaded", () => {
+  const popup = document.getElementById("popup");
+  const closeBtn = document.getElementById("closeBtn");
+  const heartsContainer = document.getElementById("hearts");
+
+  closeBtn.addEventListener("click", () => {
+    hidePopup();
+    createBurst(16);
+    startContinuousHearts();
+  });
+
+  popup.addEventListener("click", (e) => {
+    if (e.target === popup){
+      hidePopup();
+      createBurst(12);
+      startContinuousHearts();
+    }
+  });
+
+  function hidePopup(){
+    popup.style.display = "none";
+  }
+
+  function createHeart(opts = {}) {
+    const heart = document.createElement("div");
+    heart.className = "heart";
+
+    const size = opts.size || (12 + Math.random() * 30);
+    if (size < 16) heart.classList.add("small");
+    else if (size > 30) heart.classList.add("large");
+
+    const side = Math.random() < 0.5 ? -1 : 1;
+    const startOffsetX = side * (50 + Math.random() * 80);
+    const targetDx = (Math.random() * window.innerWidth * (side === -1 ? 1.2 : -1.2)) + (Math.random() * 200 - 100);
+
+    const rot = (Math.random() * 120 - 60) + "deg";
+    const duration = 3000 + Math.random() * 3200;
+
+    heart.style.setProperty("--s", (size / 24).toFixed(2));
+    heart.style.setProperty("--sx", `${startOffsetX}px`);
+    heart.style.setProperty("--dx", `${targetDx}px`);
+    heart.style.setProperty("--rot", rot);
+
+    heart.style.left = `${Math.random() * 100}%`;
+    heart.style.top = `-60px`;
+
+    heart.style.animationDuration = `${duration}ms, ${Math.max(1200, duration/3)}ms, ${duration}ms`;
+    heartsContainer.appendChild(heart);
+
+    setTimeout(() => {
+      heart.remove();
+    }, duration + 300);
+  }
+
+  function createBurst(count = 12) {
+    for (let i = 0; i < count; i++) {
+      setTimeout(() => createHeart({}), i * 60);
+    }
+  }
+
+  let continuousTimer = null;
+  function startContinuousHearts() {
+    if (continuousTimer) return;
+    continuousTimer = setInterval(() => {
+      createHeart({});
+    }, 420);
+  }
+  function stopContinuousHearts() {
+    clearInterval(continuousTimer);
+    continuousTimer = null;
+  }
+
+  createBurst(6);
+});
